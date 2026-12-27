@@ -1,0 +1,401 @@
+{
+  "schema": 1,
+  "validityDays": 180,
+  "trustAnchor": {
+    "id": "b00t0x",
+    "spkiSHA256": "19212ca6a6bf9658617d493cd851f34b3f542aed3b6a95a455143b477e032c7b",
+    "signer": "b00t0x (WhateverXe Graphics)",
+    "grants": "Any program or driver signed by b00t0x, the WhateverXe Graphics author, will be trusted by macOS as if it were part of the system. This applies to the whole computer, not only to graphics files. AMFI stays on and software from other signers is checked as before."
+  },
+  "stacks": [
+    {
+      "reviewed": true,
+      "minimumLilu": "1.7.2",
+      "lilu": "1.7.2",
+      "amfiAnchor": "0.1.2",
+      "amfiAnchorInjector": "1.0.0",
+      "os": {
+        "name": "Tahoe",
+        "receiptID": "org.b00t0x.WhateverXe.Tahoe",
+        "minimum": "26.7",
+        "before": "27"
+      },
+      "gpuIDs": [
+        "4680",
+        "4690"
+      ],
+      "cpuBrands": [
+        "12th Gen Intel(R) Core(TM)"
+      ],
+      "requiredBootArgs": [
+        "-allow3d",
+        "-disablegfxfirmware"
+      ],
+      "requiredSIP": 2051,
+      "id": "tahoe-0.9.0-0.4.6",
+      "whateverXe": "0.9.0",
+      "graphics": "0.4.6",
+      "evidence": [
+        "https://github.com/b00t0x/WhateverXe/releases/tag/0.9.0",
+        "https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.6",
+        "https://github.com/b00t0x/WhateverXe/blob/0.9.0/README.md#installation"
+      ]
+    },
+    {
+      "reviewed": true,
+      "minimumLilu": "1.7.2",
+      "lilu": "1.7.2",
+      "amfiAnchor": "0.1.2",
+      "amfiAnchorInjector": "1.0.0",
+      "os": {
+        "name": "Tahoe",
+        "receiptID": "org.b00t0x.WhateverXe.Tahoe",
+        "minimum": "26.7",
+        "before": "27"
+      },
+      "gpuIDs": [
+        "4680",
+        "4690"
+      ],
+      "cpuBrands": [
+        "12th Gen Intel(R) Core(TM)"
+      ],
+      "requiredBootArgs": [
+        "-allow3d",
+        "-disablegfxfirmware"
+      ],
+      "requiredSIP": 2051,
+      "id": "tahoe-0.8.7-0.4.6",
+      "whateverXe": "0.8.7",
+      "graphics": "0.4.6",
+      "evidence": [
+        "https://github.com/b00t0x/WhateverXe/releases/tag/0.8.7",
+        "https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.6",
+        "https://github.com/b00t0x/WhateverXe/blob/0.9.0/README.md#installation"
+      ]
+    }
+  ],
+  "revokedSHA256": [],
+  "releases": [
+    {
+      "component": "amfiAnchor",
+      "version": "0.1.2",
+      "repository": "b00t0x/AMFIAnchor",
+      "tag": "0.1.2",
+      "asset": "AMFIAnchor-0.1.2-Release.zip",
+      "assetID": 759044262,
+      "sha256": "7c4f416bf97e599cf9fe85347ad55a3c454e0eb9944a439a1b04ad16e8beb8bd",
+      "notesURL": "https://github.com/b00t0x/AMFIAnchor/releases/tag/0.1.2"
+    },
+    {
+      "component": "amfiAnchorInjector",
+      "version": "1.0.0",
+      "repository": "b00t0x/AMFIAnchor",
+      "tag": "0.1.2",
+      "asset": "AMFIAnchorInjector.kext",
+      "url": "https://raw.githubusercontent.com/b00t0x/AMFIAnchor/a53eb2f4187ea7c83163ef68c21288d8fa1781f1/Injectors/AMFIAnchorInjector.kext/Contents/Info.plist",
+      "sha256": "787000ebd869d2654d169098daa6e8dac646caf29b842695833f9d5847e2ec68",
+      "notesURL": "https://github.com/b00t0x/AMFIAnchor/blob/0.1.2/README.md#install-with-opencore"
+    },
+    {
+      "component": "amfiPass",
+      "version": "1.4.1",
+      "variant": "mod",
+      "repository": "b00t0x/WhateverXe-Graphics",
+      "tag": "3e5ca0385db0db3490e03864fd1f1076fb5a53a2",
+      "asset": "AMFIPass-v1.4.1-Mod-RELEASE.zip",
+      "url": "https://raw.githubusercontent.com/b00t0x/WhateverXe-Graphics/3e5ca0385db0db3490e03864fd1f1076fb5a53a2/extras/AMFIPass-v1.4.1-Mod-RELEASE.zip",
+      "sha256": "71f41de42e355d2a83e6f093ef34a5b24d0a9c9a9085830b2317f1b874f56250"
+    },
+    {
+      "component": "amfiPass",
+      "version": "1.4.1",
+      "variant": "stock",
+      "repository": "dortania/OpenCore-Legacy-Patcher",
+      "tag": "76516394fddb7ce4526ccbcc5b806795c30e9a89",
+      "asset": "AMFIPass-v1.4.1-RELEASE.zip",
+      "url": "https://raw.githubusercontent.com/dortania/OpenCore-Legacy-Patcher/76516394fddb7ce4526ccbcc5b806795c30e9a89/payloads/Kexts/Acidanthera/AMFIPass-v1.4.1-RELEASE.zip",
+      "sha256": "07b266145906db41f4b13a7938fbb173ea28888cc1fa65f84417f8820adc961e"
+    },
+    {
+      "component": "graphics",
+      "version": "0.3.2",
+      "repository": "b00t0x/WhateverXe-Graphics",
+      "tag": "v0.3.2",
+      "asset": "WhateverXe-Graphics-0.3.2.pkg",
+      "assetID": 682433639,
+      "sha256": "7ac6c7149248c483efbd93555294d587a93d81392421f3af8a4f5b1b5fcc0101",
+      "notesURL": "https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.3.2"
+    },
+    {
+      "component": "graphics",
+      "version": "0.4.0",
+      "repository": "b00t0x/WhateverXe-Graphics",
+      "tag": "v0.4.0",
+      "asset": "WhateverXe-Graphics-0.4.0.pkg",
+      "assetID": 701187195,
+      "sha256": "7a1b5015b3e6e8b522f26c25df85c313471c9142564a0b57356cddd2c88b9510",
+      "notesURL": "https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.0"
+    },
+    {
+      "component": "graphics",
+      "version": "0.4.1",
+      "repository": "b00t0x/WhateverXe-Graphics",
+      "tag": "v0.4.1",
+      "asset": "WhateverXe-Graphics-0.4.1.pkg",
+      "assetID": 721061161,
+      "sha256": "7f7ce3b924ad421cff0c4f30534598858474b8c9539c4b889a461bc1d5fed02c",
+      "notesURL": "https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.1"
+    },
+    {
+      "component": "graphics",
+      "version": "0.4.4",
+      "repository": "b00t0x/WhateverXe-Graphics",
+      "tag": "v0.4.4",
+      "asset": "WhateverXe-Graphics-0.4.4.pkg",
+      "assetID": 743344539,
+      "sha256": "f4c2d680a7c52c33a3f038ce6945da0aa2cc044e62b935a52ea046c7c473cfec",
+      "notesURL": "https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.4"
+    },
+    {
+      "component": "graphics",
+      "version": "0.4.5",
+      "repository": "b00t0x/WhateverXe-Graphics",
+      "tag": "v0.4.5",
+      "asset": "WhateverXe-Graphics-0.4.5.pkg",
+      "assetID": 783238757,
+      "sha256": "f6ec2bdcc4d826d9b5be4858da5f4c1b79cc5872ee93ab0ba9abfc3609e9aa37",
+      "notesURL": "https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.5"
+    },
+    {
+      "component": "graphics",
+      "version": "0.4.6",
+      "repository": "b00t0x/WhateverXe-Graphics",
+      "tag": "v0.4.6",
+      "asset": "WhateverXe-Graphics-0.4.6.pkg",
+      "assetID": 816861072,
+      "sha256": "70d5045937c3d34dabf6c5b7faf001bec904f6c64b6c1d4d0d350bea62200933",
+      "notesURL": "https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.6"
+    },
+    {
+      "component": "lilu",
+      "version": "1.7.1",
+      "repository": "acidanthera/Lilu",
+      "tag": "1.7.1",
+      "asset": "Lilu-1.7.1-RELEASE.zip",
+      "assetID": 270687482,
+      "sha256": "a2c8cf8db59bcbb725b24782b7b75a5f3779fc4eb514d5cec21803b7e14902c3",
+      "notesURL": "https://github.com/acidanthera/Lilu/releases/tag/1.7.1"
+    },
+    {
+      "component": "lilu",
+      "version": "1.7.2",
+      "repository": "acidanthera/Lilu",
+      "tag": "1.7.2",
+      "asset": "Lilu-1.7.2-RELEASE.zip",
+      "assetID": 377952879,
+      "sha256": "53967d7dcfaab01023a33df2e969a89522f13d6654a6a56ac4711b62dabf3ab8",
+      "notesURL": "https://github.com/acidanthera/Lilu/releases/tag/1.7.2"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.4",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.4",
+      "asset": "OpenCore-1.0.4-RELEASE.zip",
+      "assetID": 234473516,
+      "sha256": "cbda28d16de7f78b90f84f4a32fbda89addcbb2af9dab569ea4d61dc7bf3b7bf",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.4"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.4",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.4",
+      "asset": "OpenCore-1.0.4-DEBUG.zip",
+      "assetID": 234473529,
+      "sha256": "aea3a287eabc4e594828a12859cb58d54b4fb2e87bb2eca88879ca3c0c571a84",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.4"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.5",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.5",
+      "asset": "OpenCore-1.0.5-RELEASE.zip",
+      "assetID": 270704059,
+      "sha256": "2608743afe81001114a85b6fba6555edbc43813b82538e1f70220aeb0662d8be",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.5"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.5",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.5",
+      "asset": "OpenCore-1.0.5-DEBUG.zip",
+      "assetID": 270704063,
+      "sha256": "db0720000455502b34ad5a0fc53114f7cd6d388bc6af7636e8a530276a6bf0a1",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.5"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.6",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.6",
+      "asset": "OpenCore-1.0.6-RELEASE.zip",
+      "assetID": 312059936,
+      "sha256": "3c34069ac72ef97f3602c119dcd4ba22c185251356c3094bff0c92dfb6ad0f28",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.6"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.6",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.6",
+      "asset": "OpenCore-1.0.6-DEBUG.zip",
+      "assetID": 312059943,
+      "sha256": "b6c527ee3d064b4b6e66a2eddd8dac8aa2a504c87bb08d64b25a9ac9c96948b2",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.6"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.7",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.7",
+      "asset": "OpenCore-1.0.7-RELEASE.zip",
+      "assetID": 377974014,
+      "sha256": "2ffab6ebf58c7aefb0bcb3a1a385d207746823d6dd87d44bd666e1286939943e",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.7"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.7",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.7",
+      "asset": "OpenCore-1.0.7-DEBUG.zip",
+      "assetID": 377974026,
+      "sha256": "3644db831dd18344896d7a86077b8c338c0eaa01b1579d7fa00785598cac1f2b",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.7"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.8",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.8",
+      "asset": "OpenCore-1.0.8-RELEASE.zip",
+      "assetID": 593875506,
+      "sha256": "2011e8b7216ecb2645d97ea710df965947edd406846e92050b9bc4190be6d27b",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.8"
+    },
+    {
+      "component": "openCore",
+      "version": "1.0.8",
+      "repository": "acidanthera/OpenCorePkg",
+      "tag": "1.0.8",
+      "asset": "OpenCore-1.0.8-DEBUG.zip",
+      "assetID": 593875528,
+      "sha256": "3f5f42b85703cf2c08e8dcd9245a52fb4326c9f4ef335c75b49f516cbbe131c6",
+      "notesURL": "https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.8"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.6.1",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.6.1",
+      "asset": "WhateverXe-0.6.1-RELEASE.zip",
+      "assetID": 682452999,
+      "sha256": "46c8cd684461db7f84a971e7479770c423f73d52d45addfb48242176b9eb04fc",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.6.1"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.7.0",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.7.0",
+      "asset": "WhateverXe-0.7.0-RELEASE.zip",
+      "assetID": 701208858,
+      "sha256": "5548c78f687134580913b9f600fb8b0f16bb49f7d430bcc82de7fa9761d4f62b",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.7.0"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.8.0",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.8.0",
+      "asset": "WhateverXe-0.8.0-RELEASE.zip",
+      "assetID": 721068791,
+      "sha256": "5b71e14ce10c673f6baba276183f268d7f04766d298cd34f1df0bb96f11c8e4b",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.8.0"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.8.2",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.8.2",
+      "asset": "WhateverXe-0.8.2-RELEASE.zip",
+      "assetID": 740573021,
+      "sha256": "6c004bdfd9c6ce369dcb4dde515fc16e893345061dc63eb0302634ad7d8525b8",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.8.2"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.8.3",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.8.3",
+      "asset": "WhateverXe-0.8.3-RELEASE.zip",
+      "assetID": 759263631,
+      "sha256": "d56e3a7055b1dbb6f75f9f155bc4fe1ce1b5989b6038e79902e3a6cccce762e2",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.8.3"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.8.4",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.8.4",
+      "asset": "WhateverXe-0.8.4-RELEASE.zip",
+      "assetID": 783247067,
+      "sha256": "1fc3308fd0d99166a9cdc67724bd6e3bbe4d8c81120afcc58a2a174d96f14c76",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.8.4"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.8.5",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.8.5",
+      "asset": "WhateverXe-0.8.5-RELEASE.zip",
+      "assetID": 787342565,
+      "sha256": "9f37f07ca53204b6d18ec0a1f182166f83022caaf41de3a9de8beb38609f0553",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.8.5"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.8.6",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.8.6",
+      "asset": "WhateverXe-0.8.6-RELEASE.zip",
+      "assetID": 796562844,
+      "sha256": "81a1adff562bd7928cbfa6501a3ca625285474421b36ef2051fee56c63a80457",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.8.6"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.8.7",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.8.7",
+      "asset": "WhateverXe-0.8.7-RELEASE.zip",
+      "assetID": 816868342,
+      "sha256": "0d4de812b16fd5cce661383a40db1c064d31fcd612858a04536bd29d9d3773b9",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.8.7"
+    },
+    {
+      "component": "whateverXe",
+      "version": "0.9.0",
+      "repository": "b00t0x/WhateverXe",
+      "tag": "0.9.0",
+      "asset": "WhateverXe-0.9.0-RELEASE.zip",
+      "assetID": 880394764,
+      "sha256": "cd360df8065b0a4a2ee360885f3b4eff20736e8a9a4dccc229e9bafc14c33e28",
+      "notesURL": "https://github.com/b00t0x/WhateverXe/releases/tag/0.9.0"
+    }
+  ]
+}

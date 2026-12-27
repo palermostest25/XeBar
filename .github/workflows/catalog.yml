@@ -1,0 +1,80 @@
+name: Compatibility catalog
+# detect: drafts a pull request when upstream publishes something new. Never reaches users by itself.
+# sign:   after a reviewed change lands on main, or monthly to renew the expiry date, signs and publishes the catalog.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [Catalog/source.json]
+permissions:
+  contents: read
+concurrency: catalog
+jobs:
+  detect:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 Tools/catalog.py detect --write
+      - name: Check that every asset can be measured
+        run: git diff --quiet || python3 Tools/catalog.py build /tmp/payload.json
+      - name: Propose the update
+        run: |
+          git diff --quiet && exit 0
+          branch="catalog/$(git diff | sha256sum | cut -c1-12)"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then echo "Already proposed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add Catalog/source.json
+          git commit -m "Propose newer upstream releases for review"
+          git push origin "$branch"
+          gh pr create --title "Review newer upstream graphics releases" --body-file proposal.md --base main
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: catalog
+    permissions:
+      contents: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Decide whether a new signature is due
+        id: due
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          due=true
+          if [ "$EVENT" = schedule ] && git fetch -q origin catalog 2>/dev/null; then
+            age=$(( ($(date +%s) - $(git log -1 --format=%ct FETCH_HEAD)) / 86400 ))
+            [ "$age" -ge 30 ] || due=false
+          fi
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+      - if: steps.due.outputs.due == 'true'
+        run: python3 Tools/catalog.py build "$RUNNER_TEMP/payload.json"
+      - if: steps.due.outputs.due == 'true'
+        run: swift build --product catalogtool
+      - if: steps.due.outputs.due == 'true'
+        env:
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+        run: .build/debug/catalogtool sign "$RUNNER_TEMP/payload.json" "$RUNNER_TEMP/catalog.signed.json" 2026-12
+      - if: steps.due.outputs.due == 'true'
+        name: Publish to the catalog branch
+        run: |
+          .build/debug/catalogtool verify "$RUNNER_TEMP/catalog.signed.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin catalog && git switch -q catalog || { git switch -q --orphan catalog; git rm -rfq --cached . 2>/dev/null || true; }
+          cp "$RUNNER_TEMP/catalog.signed.json" catalog.signed.json
+          git add catalog.signed.json
+          git commit -m "Publish signed compatibility catalog"
+          git push origin catalog

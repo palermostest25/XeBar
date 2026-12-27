@@ -1,0 +1,11 @@
+.build/
+dist/
+*.xcodeproj/
+.swiftpm/
+.DS_Store
+*.key
+*.pem
+*.p12
+*.p8
+__pycache__/
+Catalog/.cache/

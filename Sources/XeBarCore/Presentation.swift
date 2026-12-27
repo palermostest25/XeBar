@@ -76,7 +76,7 @@ public struct StatusPresentation: Equatable, Sendable {
         let a = i.assessment
         if s.helper != .ready, !a.blockers.contains(where: { [.hardware, .operatingSystem].contains($0.code) }) {
             switch s.helper {
-            case .unsigned: return .init("Inspection only", "This is a development build without a Developer ID signature. It can read this Mac but cannot change it.", next: "Install a signed release to use Update All.", symbol: "eye", .neutral, .checkNow)
+            case .unsigned: return .init("Inspection only", "This is an unsigned development build. It can read this Mac but cannot change it.", next: "Install a signed release to use Update All.", symbol: "eye", .neutral, .checkNow)
             case .notInstalled: return .init("One step left", "XeBar needs its helper to read the boot disk and make backups. macOS will ask you to allow it.", symbol: "lock.shield", .attention, .setUp)
             case .needsApproval: return .init("Waiting for your approval", "Turn on XeBar under Login Items & Extensions in System Settings.", symbol: "lock.shield", .attention, .openLoginItems)
             default: return .init("Helper not responding", "The boot disk cannot be checked right now. Nothing was changed.", next: "Check again. If this continues, restart this Mac.", symbol: "exclamationmark.triangle", .problem, .checkNow)

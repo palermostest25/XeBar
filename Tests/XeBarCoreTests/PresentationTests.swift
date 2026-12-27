@@ -59,4 +59,15 @@ final class PresentationTests: MachineTestCase {
         }
         XCTAssertThrowsError(try HelperCodec.decode(HelperRequest.self, Data(#"{"run":{"command":"rm"}}"#.utf8)))
     }
+
+    func testPersonalBuildIdentity() throws {
+        XCTAssertEqual(XeBarIdentity.personalCertificate.count, 40)
+        XCTAssertTrue(XeBarIdentity.personalCertificate.allSatisfy { "0123456789abcdef".contains($0) })
+        XCTAssertTrue(try XCTUnwrap(Signer.personal.requirement(identifier: "a.b")).contains("certificate leaf = H\"\(XeBarIdentity.personalCertificate)\""))
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let script = try String(contentsOf: root.appendingPathComponent("install.sh"), encoding: .utf8)
+        XCTAssertNotNil(XeBarIdentity.installerVersion(script))
+        XCTAssertTrue(script.contains("CERTIFICATE=\(XeBarIdentity.personalCertificate)\n"), "The installer and the app must expect the same signer")
+        XCTAssertTrue(script.contains(XeBarIdentity.installCommand))
+    }
 }

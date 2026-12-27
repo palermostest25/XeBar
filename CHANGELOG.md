@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Personal build: one Terminal command installs, updates or removes XeBar. The app and its helper recognise each other by the owner's own certificate, which does not have to be added to the Mac
+- XeBar tells you when the install command offers a newer version
+
 ## 0.1.0 (unsigned preview)
 
 First version.

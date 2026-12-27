@@ -8,13 +8,42 @@ public enum XeBarIdentity {
     public static let repository = "palermostest25/XeBar"
     public static let catalogURL = URL(string: "https://raw.githubusercontent.com/palermostest25/XeBar/catalog/catalog.signed.json")!
     public static let releasesPage = URL(string: "https://github.com/palermostest25/XeBar/releases/latest")!
+    public static let installPage = URL(string: "https://github.com/palermostest25/XeBar#install")!
+    public static let installerURL = URL(string: "https://raw.githubusercontent.com/palermostest25/XeBar/main/install.sh")!
+    public static let installCommand = "curl -fsSL \(installerURL.absoluteString) | bash"
+    /// SHA-1 fingerprint of the owner's own signing certificate, in the form that code requirements use. The private key is never in this repository.
+    public static let personalCertificate = "0000000000000000000000000000000000000000"
     public static let storePath = "/Library/Application Support/XeBar"
+
+    /// The version that the install command installs.
+    public static func installerVersion(_ script: String) -> Version? {
+        script.split(separator: "\n").first { $0.hasPrefix("VERSION=") }.flatMap { Version(String($0.dropFirst(8))) }
+    }
+
+    /// Code requirement for the personal build: exact identifier and exactly the owner's certificate. The certificate does not have to be trusted by the system.
+    public static func personalRequirement(identifier: String) -> String {
+        "identifier \"\(identifier)\" and certificate leaf = H\"\(personalCertificate)\""
+    }
 
     /// Code requirement for the other half of the app: Apple-issued Developer ID, exact identifier, same team.
     public static func requirement(identifier: String, team: String) -> String? {
         guard team.count == 10, team.allSatisfy({ $0.isASCII && ($0.isUppercase || $0.isNumber) }) else { return nil }
         return "anchor apple generic and identifier \"\(identifier)\" and certificate 1[field.1.2.840.113635.100.6.2.6] exists"
             + " and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"\(team)\""
+    }
+}
+
+/// Who signed the running program. Ad-hoc and unsigned builds, and builds signed by anyone else, have no signer.
+public enum Signer: Equatable, Sendable {
+    case developerID(team: String)
+    case personal
+
+    /// What the other half of the app must satisfy.
+    public func requirement(identifier: String) -> String? {
+        switch self {
+        case .developerID(let team): return XeBarIdentity.requirement(identifier: identifier, team: team)
+        case .personal: return XeBarIdentity.personalRequirement(identifier: identifier)
+        }
     }
 }
 

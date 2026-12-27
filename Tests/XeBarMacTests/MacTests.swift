@@ -40,7 +40,7 @@ final class MacTests: XCTestCase {
     }
 
     func testUnsignedBuildCannotInstallOrReachHelper() async {
-        XCTAssertNil(CodeIdentity.team())
+        XCTAssertNil(CodeIdentity.signer())
         let client = HelperClient()
         XCTAssertEqual(client.state(), .unsigned)
         XCTAssertThrowsError(try client.register())

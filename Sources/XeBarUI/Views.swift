@@ -96,7 +96,7 @@ struct MainPage: View {
             }
             .font(.callout).foregroundStyle(.secondary)
 
-            if let v = model.newerApp { Link("XeBar \(v.description) is available", destination: XeBarIdentity.releasesPage).font(.callout) }
+            if let v = model.newerApp { Link("XeBar \(v.description) is available", destination: AppModel.appPage).font(.callout) }
             Divider()
             VStack(alignment: .leading, spacing: 2) {
                 if status.action != .checkNow { MenuRow("Check Now", key: "r") { model.perform(.checkNow) }.disabled(model.isBusy || model.isChecking) }
@@ -447,7 +447,7 @@ public struct SettingsView: View {
             }
             Section("About") {
                 LabeledContent("Version", value: AppModel.version)
-                Link("Latest release", destination: XeBarIdentity.releasesPage)
+                Link("Latest release", destination: AppModel.appPage)
                 Text("XeBar sends no usage data. It contacts GitHub only.").font(.callout).foregroundStyle(.secondary)
             }
         }

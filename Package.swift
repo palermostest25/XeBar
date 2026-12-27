@@ -28,7 +28,7 @@ products += [
 targets += [
     .target(name: "XeBarSystem", dependencies: ["XeBarCore"]),
     .target(name: "XeBarUI", dependencies: ["XeBarCore", "XeBarSystem"]),
-    .executableTarget(name: "XeBar", dependencies: ["XeBarUI"]),
+    .executableTarget(name: "XeBar", dependencies: ["XeBarCore", "XeBarSystem", "XeBarUI"]),
     .executableTarget(name: "XeBarHelper", dependencies: ["XeBarCore", "XeBarSystem"]),
     .testTarget(name: "XeBarMacTests", dependencies: ["XeBarCore", "XeBarSystem", "XeBarUI"]),
 ]

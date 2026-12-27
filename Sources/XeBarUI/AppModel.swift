@@ -178,7 +178,17 @@ public final class AppModel {
         }
     }
 
+    static let isPersonal = CodeIdentity.signer() == .personal
+    public static let appPage = isPersonal ? XeBarIdentity.installPage : XeBarIdentity.releasesPage
+
     private func checkForNewApp() async {
+        if Self.isPersonal {
+            // The install command names the version it installs.
+            guard let r = try? await http.get(XeBarIdentity.installerURL, headers: ["User-Agent": "XeBar"]), r.status == 200,
+                  let v = XeBarIdentity.installerVersion(String(decoding: r.body, as: UTF8.self)), let mine = Version(Self.version) else { return }
+            newerApp = v > mine ? v : nil
+            return
+        }
         let url = URL(string: "https://api.github.com/repos/\(XeBarIdentity.repository)/releases/latest")!
         guard let r = try? await http.get(url, headers: ["Accept": "application/vnd.github+json", "User-Agent": "XeBar"]), r.status == 200,
               let release = try? JSONDecoder().decode(UpstreamRelease.self, from: r.body), let v = release.version, let mine = Version(Self.version) else { return }
@@ -232,7 +242,10 @@ public final class AppModel {
     }
 
     public func setUpHelper() {
-        do { try client.register() } catch { note("Helper registration: \(error.localizedDescription)") }
+        do { try client.register() } catch {
+            note("Helper registration: \(error.localizedDescription)")
+            if Self.isPersonal { self.error = error.localizedDescription; return }
+        }
         helper = client.state()
         if helper == .needsApproval { HelperClient.openLoginItems() }
         Task {

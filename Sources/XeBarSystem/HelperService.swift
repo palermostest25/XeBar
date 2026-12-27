@@ -2,7 +2,7 @@ import Foundation
 import os
 import XeBarCore
 
-/// Privileged side. Accepts connections only from the XeBar app signed by the same Developer ID team.
+/// Privileged side. Accepts connections only from the XeBar app signed by the same signer.
 public final class HelperService: NSObject, NSXPCListenerDelegate, XeBarHelperXPC, @unchecked Sendable {
     static let log = Logger(subsystem: XeBarIdentity.helperID, category: "helper")
     let store: URL
@@ -36,7 +36,7 @@ public final class HelperService: NSObject, NSXPCListenerDelegate, XeBarHelperXP
 
     public func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
         // The listener's code requirement has already been set; this repeats it per connection.
-        guard let team = CodeIdentity.team(), let requirement = XeBarIdentity.requirement(identifier: XeBarIdentity.appID, team: team) else { return false }
+        guard let requirement = CodeIdentity.signer()?.requirement(identifier: XeBarIdentity.appID) else { return false }
         connection.setCodeSigningRequirement(requirement)
         connection.exportedInterface = NSXPCInterface(with: XeBarHelperXPC.self)
         connection.exportedObject = self

@@ -10,13 +10,18 @@ import XeBarCore
 }
 
 public enum CodeIdentity {
-    /// Developer ID team of the running program, or nil for ad-hoc and unsigned builds.
-    public static func team() -> String? {
+    public static func signer() -> Signer? {
         var code: SecCode?, staticCode: SecStaticCode?, info: CFDictionary?
-        guard SecCodeCopySelf([], &code) == errSecSuccess, let code, SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode,
-              SecCodeCheckValidity(code, [], nil) == errSecSuccess,
-              SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess else { return nil }
-        return (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String
+        guard SecCodeCopySelf([], &code) == errSecSuccess, let code, SecCodeCheckValidity(code, [], nil) == errSecSuccess,
+              SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode,
+              SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+              let facts = info as? [String: Any], let identifier = facts[kSecCodeInfoIdentifier as String] as? String else { return nil }
+        if let team = facts[kSecCodeInfoTeamIdentifier as String] as? String { return .developerID(team: team) }
+        var personal: SecRequirement?
+        guard [XeBarIdentity.appID, XeBarIdentity.helperID].contains(identifier),
+              SecRequirementCreateWithString(XeBarIdentity.personalRequirement(identifier: identifier) as CFString, [], &personal) == errSecSuccess,
+              SecCodeCheckValidity(code, [], personal) == errSecSuccess else { return nil }
+        return .personal
     }
 }
 
@@ -73,8 +78,12 @@ public final class HelperClient: @unchecked Sendable {
 
     static var service: SMAppService { .daemon(plistName: XeBarIdentity.helperPlist) }
 
+    /// The install command puts the helper here; only the system can write to this folder.
+    static let personalPlist = "/Library/LaunchDaemons/\(XeBarIdentity.helperPlist)"
+
     public func state() -> HelperState {
-        guard CodeIdentity.team() != nil else { return .unsigned }
+        guard let signer = CodeIdentity.signer() else { return .unsigned }
+        if signer == .personal { return FileManager.default.fileExists(atPath: Self.personalPlist) ? .ready : .notInstalled }
         switch Self.service.status {
         case .enabled: return .ready
         case .requiresApproval: return .needsApproval
@@ -83,10 +92,12 @@ public final class HelperClient: @unchecked Sendable {
     }
 
     public func register() throws {
-        guard CodeIdentity.team() != nil else { throw XeBarError.unsupported("This development build cannot install its helper.") }
+        guard let signer = CodeIdentity.signer() else { throw XeBarError.unsupported("This development build cannot install its helper.") }
+        if signer == .personal { throw XeBarError.unsupported("The helper is missing. Run this command in Terminal to install it: \(XeBarIdentity.installCommand)") }
         try Self.service.register()
     }
     public func unregister() async throws {
+        if CodeIdentity.signer() == .personal { throw XeBarError.unsupported("Run this command in Terminal to remove XeBar: \(XeBarIdentity.installCommand) -s -- --uninstall") }
         close()
         try await Self.service.unregister()
     }
@@ -95,7 +106,7 @@ public final class HelperClient: @unchecked Sendable {
     private func close() { lock.withLock { connection?.invalidate(); connection = nil } }
 
     private func proxy(_ onError: @escaping @Sendable (Error) -> Void) throws -> XeBarHelperXPC {
-        guard let team = CodeIdentity.team(), let requirement = XeBarIdentity.requirement(identifier: XeBarIdentity.helperID, team: team) else { throw XeBarError.unsupported("This development build cannot use the helper.") }
+        guard let requirement = CodeIdentity.signer()?.requirement(identifier: XeBarIdentity.helperID) else { throw XeBarError.unsupported("This development build cannot use the helper.") }
         let c = lock.withLock { () -> NSXPCConnection in
             if let connection { return connection }
             let c = NSXPCConnection(machServiceName: XeBarIdentity.helperID, options: .privileged)

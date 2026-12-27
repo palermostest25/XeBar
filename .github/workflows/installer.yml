@@ -1,0 +1,33 @@
+name: Installer
+# Runs the install command on disposable Macs. "published" uses the real release exactly as the README describes.
+on:
+  push:
+    branches: [main]
+    paths: [install.sh, scripts/**, Sources/**, Tests/Installer/**, .github/workflows/installer.yml]
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [published, throwaway]
+permissions:
+  contents: read
+concurrency:
+  group: installer-${{ github.ref }}-${{ inputs.mode }}
+  cancel-in-progress: true
+jobs:
+  install:
+    name: Install on ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - env:
+          MODE: ${{ inputs.mode || 'throwaway' }}
+        run: Tests/Installer/test.sh "$MODE"

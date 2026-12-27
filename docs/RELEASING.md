@@ -19,10 +19,20 @@ The `release` environment accepts only `v*` tags and waits for the repository ow
 ## Each release
 
 1. Update `VERSION` and `CHANGELOG.md` on `main`.
-2. `git tag v0.1.0 && git push origin v0.1.0`
+2. `git tag v0.1.1 && git push origin v0.1.1`
 3. Approve the deployment when the tests have passed.
 
-The workflow signs, notarizes, staples, checks the disk image with Gatekeeper, publishes `XeBar.dmg` with its SHA-256 file, and confirms that the README link resolves. Without credentials it stops and publishes nothing.
+The workflow signs, notarizes, staples, checks the disk image with Gatekeeper, publishes `XeBar.dmg` with its SHA-256 file, and confirms that the download address resolves. Without credentials it stops and publishes nothing.
+
+Use a version higher than 0.1.0, which the unsigned preview already carries. For the first signed release, also replace the preview button and note at the top of `README.md` with this one:
+
+```markdown
+[![Download for Intel Mac](https://img.shields.io/badge/Download_for_Intel_Mac-XeBar.dmg-2f7f86?style=for-the-badge&logo=apple)](https://github.com/palermostest25/XeBar/releases/latest/download/XeBar.dmg)
+```
+
+## Unsigned previews
+
+A preview is the `XeBar-Development-Unsigned` artifact of a passing CI run, published as a GitHub pre-release under a `preview-` tag. That tag does not start the release workflow, and XeBar never offers a pre-release as an update.
 
 ## Compatibility catalog
 

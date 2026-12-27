@@ -2,11 +2,13 @@
 
 A macOS menu bar app that keeps the Intel graphics drivers on an OpenCore computer up to date. It finds the right disk, makes a full backup, installs a reviewed combination of [WhateverXe](https://github.com/b00t0x/WhateverXe) and [WhateverXe Graphics](https://github.com/b00t0x/WhateverXe-Graphics), and checks the result after each restart.
 
-[![Download for Intel Mac](https://img.shields.io/badge/Download_for_Intel_Mac-XeBar.dmg-2f7f86?style=for-the-badge&logo=apple)](https://github.com/palermostest25/XeBar/releases/latest/download/XeBar.dmg)
+[![Unsigned preview](https://img.shields.io/badge/Unsigned_preview-0.1.0-8a6d3b?style=for-the-badge&logo=apple)](https://github.com/palermostest25/XeBar/releases/tag/preview-0.1.0)
 
-> **Not released yet.** The download works once the first signed release is published. XeBar has been tested in simulation, against the real upstream files, and on real FAT disk images. It has not been run on the Dell yet.
+> **Preview only.** There is no signed release yet. The preview can scan a computer and simulate an update, but it cannot install updates, and macOS blocks it on first launch because it has no Developer ID signature. XeBar has been tested in simulation, against the real upstream files, and on real FAT disk images. It has not been run on the Dell yet.
 
 ## Install
+
+These steps apply to the first signed release.
 
 1. Download `XeBar.dmg`, open it and drag XeBar to Applications.
 2. Open XeBar. A small chip appears in the menu bar.

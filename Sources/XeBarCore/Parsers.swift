@@ -27,18 +27,6 @@ public enum Parsers {
             .filter { fat.contains($0["Content"]?.string ?? "") }.compactMap { $0["DeviceIdentifier"]?.string }
     }
 
-    public static func partition(info data: Data, parent: Data?) throws -> DiskPartition? {
-        let p = try PlistValue(data: data), disk = parent.flatMap { try? PlistValue(data: $0) }
-        guard let device = p["DeviceIdentifier"]?.string,
-              let uuid = p["DiskUUID"]?.string ?? p["VolumeUUID"]?.string else { return nil }
-        let mount = p["MountPoint"]?.string
-        return DiskPartition(uuid: uuid.uppercased(), device: device,
-                             diskName: disk?["MediaName"]?.string ?? p["MediaName"]?.string ?? "Disk",
-                             volumeName: p["VolumeName"]?.string, content: p["Content"]?.string ?? "",
-                             size: p["Size"]?.int ?? p["TotalSize"]?.int ?? 0,
-                             isExternal: !(p["Internal"]?.bool ?? true), mountPoint: mount?.isEmpty == false ? mount : nil)
-    }
-
     /// GPT partition GUID inside a textual UEFI device path, e.g. `.../HD(1,GPT,GUID,0x28,0x64000)/...`.
     public static func partitionUUID(devicePath: String) -> String? {
         let pattern = try! NSRegularExpression(pattern: #"HD\(\d+,GPT,([0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})"#)

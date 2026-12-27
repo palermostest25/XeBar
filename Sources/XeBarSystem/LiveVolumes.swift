@@ -6,12 +6,11 @@ public struct LiveVolumes: EFIVolumeManaging {
     let mounts: URL
     public init(mounts: URL) { self.mounts = mounts }
 
-    static func current(_ partition: DiskPartition) async throws -> (PlistValue, DiskPartition) {
-        let data = try await Tool.diskutil.run(["info", "-plist", partition.device])
-        guard let now = try Parsers.partition(info: data, parent: nil), now.uuid == partition.uuid, now.device == partition.device else {
+    static func current(_ partition: DiskPartition) throws -> DiskPartition {
+        guard let now = Disks.partition(partition.device), now.uuid == partition.uuid else {
             throw XeBarError.targetChanged("\(partition.device) is no longer the partition that was checked.")
         }
-        return (try PlistValue(data: data), now)
+        return now
     }
 
     static func isReadOnly(_ path: String) throws -> Bool {
@@ -21,12 +20,12 @@ public struct LiveVolumes: EFIVolumeManaging {
     }
 
     public func mount(_ partition: DiskPartition, writable: Bool) async throws -> MountedVolume {
-        var (_, now) = try await Self.current(partition)
+        var now = try Self.current(partition)
         let point = mounts.appendingPathComponent(partition.uuid)
         if let path = now.mountPoint, URL(fileURLWithPath: path).resolvingSymlinksInPath().path == point.resolvingSymlinksInPath().path {
             // Left over from an earlier check that could not eject it.
             try await unmount(MountedVolume(uuid: partition.uuid, url: point, mountedByXeBar: true))
-            now = try await Self.current(partition).1
+            now = try Self.current(partition)
         }
         if let path = now.mountPoint {
             if writable, try Self.isReadOnly(path) { throw XeBarError.tool("The partition is already mounted read-only. Eject it in Finder and try again.") }
@@ -38,7 +37,7 @@ public struct LiveVolumes: EFIVolumeManaging {
         try await Tool.diskutil.run(["mount"] + (writable ? [] : ["readOnly"]) + ["-mountPoint", point.path, partition.device], timeout: 180)
         let volume = MountedVolume(uuid: partition.uuid, url: point, mountedByXeBar: true)
         do {
-            let (_, after) = try await Self.current(partition)
+            let after = try Self.current(partition)
             guard after.mountPoint.map({ URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }) == point.resolvingSymlinksInPath().path else { throw XeBarError.targetChanged("The partition was mounted somewhere else.") }
             if writable, try Self.isReadOnly(point.path) { throw XeBarError.tool("The partition could not be opened for writing.") }
             return volume
@@ -61,10 +60,10 @@ public struct LiveVolumes: EFIVolumeManaging {
 
     /// Mounts at the usual place in /Volumes so that Finder can show it.
     public func reveal(_ partition: DiskPartition) async throws -> MountedVolume {
-        let (_, now) = try await Self.current(partition)
+        let now = try Self.current(partition)
         if let path = now.mountPoint { return MountedVolume(uuid: partition.uuid, url: URL(fileURLWithPath: path), mountedByXeBar: false) }
         try await Tool.diskutil.run(["mount", partition.device])
-        guard let path = try await Self.current(partition).1.mountPoint else { throw XeBarError.tool("The partition could not be mounted.") }
+        guard let path = try Self.current(partition).mountPoint else { throw XeBarError.tool("The partition could not be mounted.") }
         return MountedVolume(uuid: partition.uuid, url: URL(fileURLWithPath: path), mountedByXeBar: true)
     }
 }

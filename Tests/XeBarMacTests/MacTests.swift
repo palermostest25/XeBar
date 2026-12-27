@@ -146,8 +146,14 @@ final class MacTests: XCTestCase {
         do {
             let list = try Parsers.partitionDevices(await Tool.diskutil.run(["list", "-plist"]))
             let device = try XCTUnwrap(devices.first(where: list.contains), "\(devices) \(list)")
-            let description = try await Tool.diskutil.run(["info", "-plist", device])
-            let partition = try XCTUnwrap(Parsers.partition(info: description, parent: nil))
+            let partition = try XCTUnwrap(Disks.partition(device))
+            let reference = try PlistValue(data: await Tool.diskutil.run(["info", "-plist", device]))
+            XCTAssertEqual(partition.uuid, reference["DiskUUID"]?.string)
+            XCTAssertEqual(partition.content, reference["Content"]?.string)
+            XCTAssertEqual(partition.size, reference["Size"]?.int)
+            XCTAssertEqual(partition.volumeName, "XETEST")
+            XCTAssertNil(partition.mountPoint)
+            XCTAssertNil(Disks.partition("disk99s9"))
             let live = LiveVolumes(mounts: folder.appendingPathComponent("mounts"))
 
             let m = try SimulatedMachine(at: folder.appendingPathComponent("m"), amfi: .mod)
@@ -193,8 +199,7 @@ final class MacTests: XCTestCase {
             _ = try await engine().restore(XCTUnwrap(first).id)
             let restored = try await contents()
             XCTAssertEqual(restored.filter { !$0.key.contains("AMFIAnchor") }, original)
-            let info = try PlistValue(data: await Tool.diskutil.run(["info", "-plist", device]))
-            XCTAssertEqual(info["MountPoint"]?.string ?? "", "", "The volume was ejected")
+            XCTAssertNil(try XCTUnwrap(Disks.partition(device)).mountPoint, "The volume was ejected")
         } catch { _ = try? await hdiutil(["detach", "-force", whole]); throw error }
         _ = try await hdiutil(["detach", "-force", whole])
     }

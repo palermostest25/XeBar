@@ -44,14 +44,7 @@ public struct LiveProbe: HostProbing {
     }
 
     static func partitions() async throws -> [DiskPartition] {
-        var result: [DiskPartition] = []
-        for device in try Parsers.partitionDevices(await Tool.diskutil.run(["list", "-plist"])) {
-            guard let info = try? await Tool.diskutil.run(["info", "-plist", device]) else { continue }
-            var parent: Data?
-            if let whole = (try? PlistValue(data: info))?["ParentWholeDisk"]?.string { parent = try? await Tool.diskutil.run(["info", "-plist", whole]) }
-            if let p = try Parsers.partition(info: info, parent: parent) { result.append(p) }
-        }
-        return result
+        try Parsers.partitionDevices(await Tool.diskutil.run(["list", "-plist"])).compactMap(Disks.partition)
     }
 
     static func receipts() async -> [Receipt] {

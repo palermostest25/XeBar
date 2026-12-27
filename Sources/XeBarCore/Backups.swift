@@ -46,11 +46,14 @@ public struct BackupStore: Sendable {
 
     public func create(reason: String, efiRoot: URL, inventory: EFIInventory, graphics: GraphicsState, host: HostSnapshot, systemRoot: URL, now: Date) throws -> BackupManifest {
         try SafeFiles.makeDirectory(root, mode: 0o750)
+        // Whole seconds, always later than the newest backup, so the order is never ambiguous.
+        var created = Date(timeIntervalSince1970: now.timeIntervalSince1970.rounded(.down))
+        if let newest = list().first?.createdAt, newest >= created { created = newest.addingTimeInterval(1) }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "UTC")
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        let id = "\(formatter.string(from: now))-\(UUID().uuidString.prefix(4).lowercased())"
+        let id = "\(formatter.string(from: created))-\(UUID().uuidString.prefix(4).lowercased())"
         let needed = inventory.usedBytes + SafeFiles.size(graphics.files) + (64 << 20), free = try SafeFiles.freeSpace(root)
         guard free > needed else { throw XeBarError.lowSpace(needed: needed, available: free) }
         let partial = root.appendingPathComponent(".partial-\(id)")
@@ -68,7 +71,7 @@ public struct BackupStore: Sendable {
             for c in Component.allCases { if let v = inventory.active(c, kernel: host.kernelVersion).first?.version { components[c.rawValue] = v } }
             components[Component.graphics.rawValue] = graphics.receiptVersion?.description
             components[Component.openCore.rawValue] = inventory.openCoreVersion?.description
-            let manifest = BackupManifest(id: id, createdAt: Date(timeIntervalSince1970: now.timeIntervalSince1970.rounded(.down)), reason: reason,
+            let manifest = BackupManifest(id: id, createdAt: created, reason: reason,
                                           osVersion: host.osVersion, osBuild: host.osBuild, partitionUUID: inventory.partitionUUID, components: components,
                                           receipts: host.receipts.filter { $0.id.hasPrefix(GraphicsState.receiptPrefix) }, configSHA256: inventory.configSHA256,
                                           efi: efi, graphics: graphics.files, support: support,

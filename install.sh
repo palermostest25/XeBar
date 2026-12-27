@@ -57,11 +57,24 @@ uninstall() {
     say "XeBar was removed. The graphics drivers stay installed, and your backups stay in $STORE."
 }
 
+# Never waits longer than two minutes for an answer.
+helper_answers() {
+    local check waited=0
+    "$APP/Contents/MacOS/XeBar" --check-helper &
+    check=$!
+    while kill -0 "$check" 2>/dev/null; do
+        [ "$waited" -lt 120 ] || { kill -9 "$check" 2>/dev/null; wait "$check" 2>/dev/null; return 1; }
+        sleep 1
+        waited=$((waited + 1))
+    done
+    wait "$check"
+}
+
 install_xebar() {
     work=$(mktemp -d)
     trap 'rm -rf "$work"' EXIT
     say "Downloading XeBar $VERSION..."
-    /usr/bin/curl -fsSL --retry 3 -o "$work/XeBar.zip" "$URL" || stop "the download failed. Check the internet connection and try again."
+    /usr/bin/curl -fsSL --retry 3 --connect-timeout 20 --speed-limit 1000 --speed-time 60 -o "$work/XeBar.zip" "$URL" || stop "the download failed. Check the internet connection and try again."
     [ "$(/usr/bin/shasum -a 256 "$work/XeBar.zip" | cut -d ' ' -f 1)" = "$SHA256" ] || stop "the downloaded file is not the published one."
     /usr/bin/ditto -x -k "$work/XeBar.zip" "$work/files"
 
@@ -107,7 +120,7 @@ PLIST
     sudo /bin/launchctl bootstrap system "$PLIST" || stop "macOS did not start the helper. Restart this Mac and run this command again."
 
     say "Checking the helper..."
-    "$APP/Contents/MacOS/XeBar" --check-helper || stop "the helper does not answer. Restart this Mac and run this command again."
+    helper_answers || stop "the helper does not answer. Restart this Mac and run this command again."
     /usr/bin/open "$APP"
     say "XeBar $VERSION is installed. Look for the chip in the menu bar."
 }

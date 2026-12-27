@@ -9,6 +9,9 @@ on:
       mode:
         type: choice
         options: [published, throwaway]
+      rounds:
+        description: How many times to repeat the test
+        default: "1"
 permissions:
   contents: read
 concurrency:
@@ -30,4 +33,6 @@ jobs:
           fetch-depth: 0
       - env:
           MODE: ${{ inputs.mode || 'throwaway' }}
-        run: Tests/Installer/test.sh "$MODE"
+          ROUNDS: ${{ inputs.rounds || '1' }}
+        timeout-minutes: 30
+        run: for ((i = 1; i <= ROUNDS; i++)); do echo "Round $i, $(date -u)"; Tests/Installer/test.sh "$MODE"; done

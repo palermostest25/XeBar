@@ -206,7 +206,13 @@ final class MacTests: XCTestCase {
             XCTAssertEqual(restored.filter { !$0.key.contains("AMFIAnchor") }, original)
             XCTAssertNil(try XCTUnwrap(Disks.partition(device)).mountPoint, "The volume was ejected")
         } catch { _ = try? await hdiutil(["detach", "-force", whole]); throw error }
-        _ = try await hdiutil(["detach", "-force", whole])
+        // macOS can keep a disk image busy for a moment after its volume has been ejected.
+        for delay in [2, 5, 10, 20, 0] {
+            do { _ = try await hdiutil(["detach", "-force", whole]); break } catch {
+                if delay == 0 { throw error }
+                try await Task.sleep(for: .seconds(delay))
+            }
+        }
     }
 
     // MARK: Interface

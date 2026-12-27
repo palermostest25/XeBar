@@ -132,7 +132,8 @@ final class MacTests: XCTestCase {
         do {
             let list = try Parsers.partitionDevices(await Tool.diskutil.run(["list", "-plist"]))
             let device = try XCTUnwrap(devices.first(where: list.contains), "\(devices) \(list)")
-            let partition = try XCTUnwrap(Parsers.partition(info: await Tool.diskutil.run(["info", "-plist", device]), parent: nil))
+            let description = try await Tool.diskutil.run(["info", "-plist", device])
+            let partition = try XCTUnwrap(Parsers.partition(info: description, parent: nil))
             let live = LiveVolumes(mounts: folder.appendingPathComponent("mounts"))
 
             let m = try SimulatedMachine(at: folder.appendingPathComponent("m"), amfi: .mod)

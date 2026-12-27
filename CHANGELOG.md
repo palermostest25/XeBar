@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0
+
+First version.
+
+- Finds the OpenCore boot partition from boot evidence and asks when the evidence is unclear
+- Installs reviewed combinations from a signed compatibility catalog
+- Migrates from the modified AMFIPass to AMFIAnchor after explicit approval
+- Makes complete, verified backups of the boot partition and the Graphics files
+- Resumes across restarts, and undoes interrupted or failed changes
+- Verifies loaded versions, installed files, Metal and the picture before calling an update good
+- Restores any backup, and prepares a fallback USB
+- Simulation mode for trying an update without changing the computer

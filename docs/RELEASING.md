@@ -1,5 +1,19 @@
 # Releasing
 
+## Personal build
+
+This is what the install command installs. It is signed with the owner's certificate, which lives in `XeBar-Signing.keychain-db` on the owner's Mac. `XeBarIdentity.personalCertificate` and `install.sh` hold its fingerprint.
+
+1. Update `VERSION` and `CHANGELOG.md`, push, and wait for CI and **Installer** to pass.
+2. On the owner's Mac, sign the app from the `XeBar-Development-Unsigned` artifact of that commit: `KEYCHAIN_PASSWORD=… scripts/sign-personal.sh /path/to/XeBar.app ~/Library/Keychains/XeBar-Signing.keychain-db`
+3. Publish `XeBar.zip` and `XeBar.zip.sha256` as a pre-release tagged `personal-<version>`. That tag does not start the Developer ID workflow.
+4. Put the version and SHA-256 in `install.sh` and push. Installed copies then offer the update.
+5. Run the **Installer** workflow with `published`. It runs the README command on disposable Macs.
+
+If the key is lost or leaked, create a new certificate with `scripts/personal-certificate.sh`, replace the fingerprint in both places and release again. Each computer then needs the install command once.
+
+The rest of this page is about a Developer ID release, which anyone could install without Terminal.
+
 ## One-time setup
 
 1. Join the [Apple Developer Program](https://developer.apple.com/programs/) (paid) and create a **Developer ID Application** certificate. Export it with its private key as a `.p12` file.
@@ -19,12 +33,12 @@ The `release` environment accepts only `v*` tags and waits for the repository ow
 ## Each release
 
 1. Update `VERSION` and `CHANGELOG.md` on `main`.
-2. `git tag v0.1.1 && git push origin v0.1.1`
+2. `git tag v0.3.0 && git push origin v0.3.0`
 3. Approve the deployment when the tests have passed.
 
 The workflow signs, notarizes, staples, checks the disk image with Gatekeeper, publishes `XeBar.dmg` with its SHA-256 file, and confirms that the download address resolves. Without credentials it stops and publishes nothing.
 
-Use a version higher than 0.1.0, which the unsigned preview already carries. For the first signed release, also replace the preview button and note at the top of `README.md` with this one:
+Use a version higher than the newest personal build. For the first Developer ID release, also add this button to `README.md`:
 
 ```markdown
 [![Download for Intel Mac](https://img.shields.io/badge/Download_for_Intel_Mac-XeBar.dmg-2f7f86?style=for-the-badge&logo=apple)](https://github.com/palermostest25/XeBar/releases/latest/download/XeBar.dmg)

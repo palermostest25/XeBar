@@ -15,7 +15,7 @@ A boot disk copy restores the kexts and the OpenCore configuration. It cannot re
 
 | Message | What to do |
 | --- | --- |
-| Inspection only | This is a development build. Install a signed release. |
+| Inspection only | This is an unsigned development build. Use the install command in the README. |
 | Waiting for your approval | System Settings > General > Login Items & Extensions, then turn on XeBar. |
 | AMFIPass … matches neither build | XeBar compares file contents, because the official and modified builds both call themselves 1.4.1. Replace yours with an official copy, or send the diagnostics. |
 | Choose the boot disk | OpenCore did not report its location. Set `Misc > Security > ExposeSensitiveData` to include `0x3` to avoid this question. |
@@ -28,7 +28,7 @@ A boot disk copy restores the kexts and the OpenCore configuration. It cannot re
 
 ## The helper does not respond
 
-Open Settings, choose **Remove Helper**, then **Install Helper**. Make sure XeBar is in the Applications folder. Backups are not affected.
+Run the install command from the README again. It replaces the app and the helper. Backups are not affected.
 
 ## Reporting a problem
 
@@ -36,4 +36,4 @@ Choose **Details > Export Diagnostics** and attach the file. Read it first: seri
 
 ## Removing XeBar
 
-Remove the helper in Settings, then delete the app. Backups stay in `/Library/Application Support/XeBar`. The drivers stay installed.
+Run the remove command from the README. Backups stay in `/Library/Application Support/XeBar`. The drivers stay installed.

@@ -14,7 +14,7 @@
 
 The app downloads files. The helper decides whether to use them.
 
-1. The helper accepts connections only from a program with XeBar's identifier and the same Developer ID team. Without a team it exits.
+1. The helper accepts connections only from a program with XeBar's identifier and the same signer: either the same Developer ID team, or exactly the owner's certificate whose fingerprint is built into both programs. Without a known signer it exits. The owner's certificate never has to be trusted by the system. In that build the app and the helper belong to root, in `/Applications` and `/Library/PrivilegedHelperTools`.
 2. Every request that changes something needs administrator authorization, checked again in the helper. Requests are a fixed list. None carries a command or a file path.
 3. The helper verifies the signed catalog itself. Each release in it is bound to a repository, tag, asset ID, size, SHA-256 and the hash of every file inside. The digest was reviewed earlier, so it does not depend on what the download server says today.
 4. When you approve a plan, the app sends its digest. The helper inspects the computer again, computes its own plan and stops if the digest differs.

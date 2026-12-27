@@ -7,7 +7,7 @@
 # It downloads one file, compares it with the SHA-256 below and checks who signed it before anything is installed.
 # No certificate is added to this Mac and no macOS security setting is changed.
 VERSION=0.2.0
-SHA256=0000000000000000000000000000000000000000000000000000000000000000
+SHA256=18d01a4d8d9a234cdccaa38728cc25f367be4a369c6dd175531b663c253407ad
 CERTIFICATE=72c4420cd55f8dd601b42e9c8b248ec722d03bc8
 URL="https://github.com/palermostest25/XeBar/releases/download/personal-$VERSION/XeBar.zip"
 

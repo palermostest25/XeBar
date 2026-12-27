@@ -62,6 +62,12 @@ public struct CatalogRelease: Codable, Equatable, Sendable {
         if let assetID { return URL(string: "https://api.github.com/repos/\(repository)/releases/assets/\(assetID)") }
         return url.flatMap(URL.init(string:))
     }
+
+    /// The public address of the same release file. GitHub limits anonymous API requests per network address, but not these.
+    public var alternateURL: URL? {
+        guard assetID != nil else { return nil }
+        return URL(string: "https://github.com/\(repository)/releases/download")?.appendingPathComponent(tag).appendingPathComponent(assetName)
+    }
 }
 
 public struct OSRange: Codable, Equatable, Sendable {

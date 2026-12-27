@@ -32,14 +32,24 @@ public final class LiveHTTP: NSObject, HTTPFetching, URLSessionDownloadDelegate,
         try SafeFiles.makeDirectory(folder, mode: 0o700)
         let file = folder.appendingPathComponent(release.sha256)
         if let r = try? SafeFiles.hash(file), r.sha256 == release.sha256 { progress(release.size); return file }
+        var status = try await transfer(url, release: release, to: file, progress: progress)
+        if status == 403 || status == 429 || status >= 500, let alternate = release.alternateURL, DownloadPolicy.allows(alternate) {
+            status = try await transfer(alternate, release: release, to: file, progress: progress)
+        }
+        guard status == 200 else { try? SafeFiles.remove(file); throw XeBarError.network("GitHub answered with status \(status) for \(release.assetName).") }
+        let record = try SafeFiles.hash(file)
+        guard record.sha256 == release.sha256, record.size == release.size else { try SafeFiles.remove(file); throw XeBarError.digestMismatch(release.assetName) }
+        return file
+    }
+
+    private func transfer(_ url: URL, release: CatalogRelease, to file: URL, progress: @escaping @Sendable (Int64) -> Void) async throws -> Int {
         try SafeFiles.remove(file)
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
         request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
         request.setValue("XeBar", forHTTPHeaderField: "User-Agent")
         let task = session.downloadTask(with: request)
-        let status: Int
         do {
-            status = try await withTaskCancellationHandler {
+            return try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { c in
                     lock.withLock { jobs[task.taskIdentifier] = Job(limit: release.size, progress: progress, destination: file, done: c) }
                     task.resume()
@@ -49,10 +59,6 @@ public final class LiveHTTP: NSObject, HTTPFetching, URLSessionDownloadDelegate,
             if Task.isCancelled { throw XeBarError.cancelled }
             throw XeBarError.network(e.code == .cancelled ? "\(release.assetName) is larger than the reviewed file." : e.localizedDescription)
         }
-        guard status == 200 else { try? SafeFiles.remove(file); throw XeBarError.network("GitHub answered with status \(status) for \(release.assetName).") }
-        let record = try SafeFiles.hash(file)
-        guard record.sha256 == release.sha256, record.size == release.size else { try SafeFiles.remove(file); throw XeBarError.digestMismatch(release.assetName) }
-        return file
     }
 
     public func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {

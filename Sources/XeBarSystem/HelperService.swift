@@ -31,7 +31,7 @@ public final class HelperService: NSObject, NSXPCListenerDelegate, XeBarHelperXP
         let volumes = LiveVolumes(mounts: store.appendingPathComponent("Mounts"))
         let engine = UpdateEngine(store: store, systemRoot: URL(fileURLWithPath: "/"), catalogs: catalogs,
                                   dependencies: .init(probe: LiveProbe(), volumes: volumes, installer: LiveInstaller(), validator: LiveValidator(store: store)))
-        return HelperService(store: store, engine: engine, catalogs: catalogs, volumes: volumes, authorize: AdminAuthorization.verify)
+        return HelperService(store: store, engine: engine, catalogs: catalogs, volumes: volumes, authorize: { AdminAuthorization.verify($0) })
     }
 
     public func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
@@ -71,7 +71,6 @@ public final class HelperService: NSObject, NSXPCListenerDelegate, XeBarHelperXP
     }
 
     public func importPayload(_ sha256: String, file: FileHandle, authorization: Data, reply: @escaping @Sendable (Data) -> Void) {
-        nonisolated(unsafe) let file = file
         answer(reply) { [self] in
             guard authorize(authorization) else { throw XeBarError.unauthorized }
             await startup.value

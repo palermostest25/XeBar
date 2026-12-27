@@ -100,6 +100,11 @@ final class MacTests: XCTestCase {
         var release = try XCTUnwrap(catalog.release(.amfiAnchor, Version("0.1.2")!))
         let file = try await http.download(release, to: folder.appendingPathComponent("d")) { _ in }
         XCTAssertEqual(try SafeFiles.hash(file).sha256, release.sha256)
+        var limited = release
+        limited.assetID = nil
+        limited.url = release.alternateURL?.absoluteString
+        let same = try await http.download(limited, to: folder.appendingPathComponent("g")) { _ in }
+        XCTAssertEqual(try SafeFiles.hash(same).sha256, release.sha256, "The public address serves the same file")
         release.sha256 = String(repeating: "0", count: 64)
         do { _ = try await http.download(release, to: folder.appendingPathComponent("e")) { _ in }; XCTFail("accepted a wrong digest") } catch XeBarError.digestMismatch {}
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent("e").path), [])

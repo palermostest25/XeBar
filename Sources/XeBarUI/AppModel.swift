@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import SwiftUI
 import ServiceManagement
-import UserNotifications
+@preconcurrency import UserNotifications
 import XeBarCore
 import XeBarSystem
 

@@ -226,7 +226,7 @@ public enum Planner {
         let identity = pass?.files.flatMap { catalog.identify(.amfiPass, files: $0) }
         if let pass, identity == nil {
             block(.legacyTrustUnknown, "AMFIPass \(pass.version ?? "") is installed, but its contents match neither the official build nor the modified graphics build. Version numbers alone cannot tell them apart.",
-                  "Nothing was changed. Save a backup and diagnostics, then replace AMFIPass with a build from its official source.")
+                  "Save a backup and diagnostics, then replace AMFIPass with a build from its official source.")
             return
         }
         let needsStock = host.oclpPatched != false

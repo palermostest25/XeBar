@@ -92,7 +92,7 @@ public struct GraphicsState: Codable, Equatable, Sendable {
     public var receiptVersion: Version?
     public var receiptsDisagree: Bool
     public var files: [String: FileRecord]
-    /// Version whose manifest matches the installed files exactly.
+    /// Version whose reviewed files are all present and identical. Stray extra files do not matter.
     public var verifiedVersion: Version?
 
     public static let bundleRoots = [
@@ -122,7 +122,7 @@ public struct GraphicsState: Codable, Equatable, Sendable {
             receiptVersion: versions.count == 1 ? versions.first.flatMap(Version.init) : nil,
             receiptsDisagree: versions.count > 1,
             files: files,
-            verifiedVersion: catalog.releases.filter { $0.component == .graphics && $0.files == hashes }.map(\.version).max()
+            verifiedVersion: catalog.releases.filter { r in r.component == .graphics && !r.files.isEmpty && r.files.allSatisfy { hashes[$0.key] == $0.value } }.map(\.version).max()
         )
     }
 

@@ -122,7 +122,7 @@ public struct Catalog: Codable, Equatable, Sendable {
     /// Identifies a bundle by the content of every file, never by its version string alone.
     public func identify(_ component: Component, files: [String: String]) -> CatalogRelease? {
         // Signature resources can be absent from hand-copied kexts, so the executable and Info.plist decide.
-        func core(_ f: [String: String]) -> [String: String] { f.filter { !$0.key.contains("_CodeSignature/") && !$0.key.hasSuffix(".DS_Store") } }
+        func core(_ f: [String: String]) -> [String: String] { f.filter { !$0.key.contains("_CodeSignature/") && !$0.key.hasSuffix(".DS_Store") && !$0.key.contains("/._") && !$0.key.hasPrefix("._") } }
         return releases.first { $0.component == component && !$0.files.isEmpty && core($0.files) == core(files) }
     }
 

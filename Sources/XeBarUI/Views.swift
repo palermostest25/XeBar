@@ -149,25 +149,24 @@ struct StatusSection: View {
 struct VersionTable: View {
     let rows: [ComponentRow]
     var body: some View {
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
             ForEach(rows) { row in
-                GridRow {
-                    Text(row.component.title)
-                    HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(row.component.title)
+                        Spacer()
                         Text(row.installed)
                         if row.installed != row.compatible { Image(systemName: "arrow.right").foregroundStyle(.secondary).imageScale(.small); Text(row.compatible).fontWeight(.semibold) }
                     }
-                    .monospacedDigit().gridColumnAlignment(.trailing)
+                    .monospacedDigit()
+                    if let extra = extra(row) { Text(extra).font(.caption).foregroundStyle(.secondary) }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(row.component.title), installed \(row.installed), compatible \(row.compatible)")
-                if let extra = [row.note, row.awaitingReview.map { "\($0) is out and has not been reviewed yet" }].compactMap({ $0 }).first {
-                    GridRow { Text(extra).font(.caption).foregroundStyle(.secondary).gridCellColumns(2) }
-                }
+                .accessibilityLabel("\(row.component.title), installed \(row.installed), compatible \(row.compatible)\(extra(row).map { ". \($0)" } ?? "")")
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
+    func extra(_ row: ComponentRow) -> String? { row.note ?? row.awaitingReview.map { "\($0) is out and has not been reviewed yet" } }
 }
 
 struct ProgressSection: View {
@@ -398,12 +397,12 @@ struct DetailsPage: View {
                         line("OpenCore latest", model.upstream[.openCore]?.latest?.description ?? "Unknown")
                         Button("Open Software Update for macOS") { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Software-Update-Settings.extension")!) }.buttonStyle(.link)
                     }
-                    group("Release notes") {
+                    if !model.upstream.isEmpty { group("Release notes") {
                         ForEach(ReleaseMonitor.repositories.map(\.0), id: \.self) { c in
                             if let s = model.upstream[c], let u = s.notesURL.flatMap(URL.init(string:)), u.host == "github.com" { Link("\(c.title) \(s.latest?.description ?? "")", destination: u) }
                         }
                         if let problem = model.upstream.values.compactMap(\.problem).first { Text(problem).font(.caption).foregroundStyle(.secondary) }
-                    }
+                    } }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -415,7 +414,7 @@ struct DetailsPage: View {
     func group<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 4) { Text(title).font(.callout).foregroundStyle(.secondary).accessibilityAddTraits(.isHeader); c() }
     }
-    func line(_ a: String, _ b: String) -> some View { LabeledContent(a) { Text(b).textSelection(.enabled).multilineTextAlignment(.trailing) } }
+    func line(_ a: String, _ b: String) -> some View { HStack(alignment: .firstTextBaseline) { Text(a); Spacer(); Text(b).textSelection(.enabled).multilineTextAlignment(.trailing) }.accessibilityElement(children: .combine) }
 }
 
 public struct SettingsView: View {

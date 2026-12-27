@@ -50,6 +50,18 @@ jobs:
           fetch-depth: 0
       - run: scripts/build.sh
       - run: scripts/verify.sh dist/XeBar-Development-Unsigned.dmg
+      - name: Launch the packaged app on Intel, normally and in simulation
+        run: |
+          [ "$(uname -m)" = x86_64 ]
+          for arguments in "" "--simulate"; do
+            open -n dist/XeBar.app --args $arguments
+            sleep 20
+            pgrep -x XeBar
+            ps -o rss=,command= -p "$(pgrep -x XeBar)"
+            pkill -x XeBar
+            sleep 2
+          done
+          ! ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i xebar
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: XeBar-Development-Unsigned

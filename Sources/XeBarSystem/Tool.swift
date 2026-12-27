@@ -28,32 +28,44 @@ enum Tool: String {
     static func launch(_ executable: URL, _ arguments: [String], timeout: TimeInterval) async throws -> Result {
         try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                let process = Process(), out = Pipe(), err = Pipe()
-                process.executableURL = executable
-                process.arguments = arguments
-                process.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"]
-                process.currentDirectoryURL = URL(fileURLWithPath: "/")
-                process.standardInput = FileHandle.nullDevice
-                process.standardOutput = out
-                process.standardError = err
-                do { try process.run() } catch { return continuation.resume(throwing: XeBarError.tool("\(executable.lastPathComponent) could not start.")) }
-                let timedOut = Flag()
-                let watchdog = DispatchWorkItem { timedOut.value = true; process.terminate() }
-                DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: watchdog)
-                // Drain both pipes at the same time so neither can fill up and stall the tool.
-                let errors = Box(), group = DispatchGroup()
-                group.enter()
-                DispatchQueue.global().async { errors.data = err.fileHandleForReading.readDataToEndOfFile(); group.leave() }
-                let output = out.fileHandleForReading.readDataToEndOfFile()
-                group.wait()
-                process.waitUntilExit()
-                watchdog.cancel()
-                if timedOut.value { return continuation.resume(throwing: XeBarError.tool("\(executable.lastPathComponent) took too long.")) }
-                continuation.resume(returning: Result(status: process.terminationStatus, output: output, error: errors.data))
+                continuation.resume(with: Swift.Result { try launchAndWait(executable, arguments, timeout: timeout) })
             }
         }
     }
 
-    private final class Flag: @unchecked Sendable { var value = false }
-    private final class Box: @unchecked Sendable { var data = Data() }
+    /// Output goes to unlinked files, not pipes: a background child that keeps a pipe open could otherwise stall XeBar after the tool has ended.
+    private static func launchAndWait(_ executable: URL, _ arguments: [String], timeout: TimeInterval) throws -> Result {
+        let process = Process(), out = try scratchFile(), err = try scratchFile(), ended = DispatchSemaphore(value: 0)
+        process.executableURL = executable
+        process.arguments = arguments
+        process.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"]
+        process.currentDirectoryURL = URL(fileURLWithPath: "/")
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = out
+        process.standardError = err
+        process.terminationHandler = { _ in ended.signal() }
+        do { try process.run() } catch { throw XeBarError.tool("\(executable.lastPathComponent) could not start.") }
+        if ended.wait(timeout: .now() + timeout) == .timedOut {
+            process.terminate()
+            if ended.wait(timeout: .now() + 5) == .timedOut {
+                kill(process.processIdentifier, SIGKILL)
+                _ = ended.wait(timeout: .now() + 5)
+            }
+            throw XeBarError.tool("\(executable.lastPathComponent) took too long.")
+        }
+        return Result(status: process.terminationStatus, output: try contents(out), error: try contents(err))
+    }
+
+    private static func scratchFile() throws -> FileHandle {
+        var path = Array(FileManager.default.temporaryDirectory.appendingPathComponent("XeBar.XXXXXX").path.utf8CString)
+        let fd = mkstemp(&path)
+        guard fd >= 0 else { throw XeBarError.tool("A temporary file could not be created.") }
+        unlink(path)
+        return FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+    }
+
+    private static func contents(_ file: FileHandle) throws -> Data {
+        try file.seek(toOffset: 0)
+        return try file.readToEnd() ?? Data()
+    }
 }

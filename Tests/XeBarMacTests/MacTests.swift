@@ -107,6 +107,20 @@ final class MacTests: XCTestCase {
         do { _ = try await http.download(release, to: folder.appendingPathComponent("f")) { _ in }; XCTFail("accepted an oversized file") } catch {}
     }
 
+    func testToolTimeoutsAndBackgroundChildren() async throws {
+        let shell = URL(fileURLWithPath: "/bin/sh")
+        let big = try await Tool.launch(shell, ["-c", "head -c 300000 /dev/zero; echo problem >&2; exit 3"], timeout: 30)
+        XCTAssertEqual([big.output.count, Int(big.status)], [300_000, 3])
+        XCTAssertEqual(big.errorText, "problem\n")
+        var start = Date()
+        let r = try await Tool.launch(shell, ["-c", "sleep 60 & echo done"], timeout: 30)
+        XCTAssertEqual(r.text, "done\n")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 25, "A background child must not hold up XeBar")
+        start = Date()
+        do { _ = try await Tool.launch(shell, ["-c", "trap '' TERM; while :; do :; done"], timeout: 1); XCTFail("did not time out") } catch {}
+        XCTAssertLessThan(Date().timeIntervalSince(start), 25, "A tool that ignores the first signal is still stopped")
+    }
+
     // MARK: Real FAT volume
 
     /// Uses the real mount code for the boot partition and the simulation for everything else.

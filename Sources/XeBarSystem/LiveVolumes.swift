@@ -21,16 +21,21 @@ public struct LiveVolumes: EFIVolumeManaging {
     }
 
     public func mount(_ partition: DiskPartition, writable: Bool) async throws -> MountedVolume {
-        let (_, now) = try await Self.current(partition)
+        var (_, now) = try await Self.current(partition)
+        let point = mounts.appendingPathComponent(partition.uuid)
+        if let path = now.mountPoint, URL(fileURLWithPath: path).resolvingSymlinksInPath().path == point.resolvingSymlinksInPath().path {
+            // Left over from an earlier check that could not eject it.
+            try await unmount(MountedVolume(uuid: partition.uuid, url: point, mountedByXeBar: true))
+            now = try await Self.current(partition).1
+        }
         if let path = now.mountPoint {
             if writable, try Self.isReadOnly(path) { throw XeBarError.tool("The partition is already mounted read-only. Eject it in Finder and try again.") }
             return MountedVolume(uuid: partition.uuid, url: URL(fileURLWithPath: path), mountedByXeBar: false)
         }
         guard partition.uuid.allSatisfy({ $0.isHexDigit || $0 == "-" }) else { throw XeBarError.unsafePath(partition.uuid) }
-        let point = mounts.appendingPathComponent(partition.uuid)
         try SafeFiles.makeDirectory(mounts, mode: 0o700)
         try SafeFiles.makeDirectory(point, mode: 0o700)
-        try await Tool.diskutil.run(["mount"] + (writable ? [] : ["readOnly"]) + ["-mountPoint", point.path, partition.device])
+        try await Tool.diskutil.run(["mount"] + (writable ? [] : ["readOnly"]) + ["-mountPoint", point.path, partition.device], timeout: 180)
         let volume = MountedVolume(uuid: partition.uuid, url: point, mountedByXeBar: true)
         do {
             let (_, after) = try await Self.current(partition)
@@ -44,10 +49,12 @@ public struct LiveVolumes: EFIVolumeManaging {
         SafeFiles.syncDirectory(volume.url)
         sync()
         guard volume.mountedByXeBar else { return }
-        do { try await Tool.diskutil.run(["unmount", volume.url.path]) } catch {
-            // Indexing can hold a new volume for a moment.
-            try await Task.sleep(for: .seconds(2))
-            try await Tool.diskutil.run(["unmount", volume.url.path])
+        // Indexing can hold a new volume for a moment.
+        for delay in [2, 5, 10, 0] {
+            do { try await Tool.diskutil.run(["unmount", volume.url.path]); break } catch {
+                if delay == 0 { throw error }
+                try await Task.sleep(for: .seconds(delay))
+            }
         }
         rmdir(volume.url.path)
     }

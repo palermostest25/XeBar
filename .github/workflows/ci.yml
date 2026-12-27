@@ -28,11 +28,13 @@ jobs:
           CATALOG_CACHE: ${{ runner.temp }}/upstream
         run: python3 Tools/catalog.py build "$RUNNER_TEMP/payload.json"
       - name: Test
+        timeout-minutes: 30
         env:
           CATALOG_CACHE: ${{ runner.temp }}/upstream
           XEBAR_NETWORK_TESTS: "1"
           XEBAR_SCREENSHOTS: ${{ runner.temp }}/screenshots
-        run: swift test
+        # A pseudo-terminal keeps the output live, so a stalled test can be identified.
+        run: script -q /dev/null swift test
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

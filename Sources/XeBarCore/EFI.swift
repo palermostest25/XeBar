@@ -116,6 +116,9 @@ public enum BootTarget: Equatable, Sendable {
                 return .needsSelection(reason: "OpenCore and the firmware name different boot partitions.")
             }
             if let c = match(uuid) { return .resolved(uuid: c.partition.uuid, evidence: .openCore) }
+            if let c = candidates.first(where: { $0.partition.uuid.caseInsensitiveCompare(uuid) == .orderedSame }), let problem = c.problem {
+                return .none(reason: "The OpenCore partition this Mac started from (\(c.partition.device)) could not be read. \(problem)")
+            }
             return .none(reason: "This Mac started from an OpenCore partition that is not connected or cannot be read. Reconnect the boot disk and check again.")
         }
         if let uuid = host.firmwareBootUUID, let c = match(uuid) { return .resolved(uuid: c.partition.uuid, evidence: .firmware) }

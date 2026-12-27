@@ -12,7 +12,7 @@ public enum XeBarIdentity {
     public static let installerURL = URL(string: "https://raw.githubusercontent.com/palermostest25/XeBar/main/install.sh")!
     public static let installCommand = "curl -fsSL \(installerURL.absoluteString) | bash"
     /// SHA-1 fingerprint of the owner's own signing certificate, in the form that code requirements use. The private key is never in this repository.
-    public static let personalCertificate = "0000000000000000000000000000000000000000"
+    public static let personalCertificate = "72c4420cd55f8dd601b42e9c8b248ec722d03bc8"
     public static let storePath = "/Library/Application Support/XeBar"
 
     /// The version that the install command installs.

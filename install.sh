@@ -8,7 +8,7 @@
 # No certificate is added to this Mac and no macOS security setting is changed.
 VERSION=0.2.0
 SHA256=0000000000000000000000000000000000000000000000000000000000000000
-CERTIFICATE=0000000000000000000000000000000000000000
+CERTIFICATE=72c4420cd55f8dd601b42e9c8b248ec722d03bc8
 URL="https://github.com/palermostest25/XeBar/releases/download/personal-$VERSION/XeBar.zip"
 
 APP_ID=io.github.palermostest25.XeBar

@@ -15,7 +15,7 @@ if [ "$MODE" = throwaway ]; then
     export KEYCHAIN_PASSWORD=$(openssl rand -hex 16)
     certificate=$(scripts/personal-certificate.sh "$T/signing.keychain-db")
     sed -i '' "s/personalCertificate = \"[0-9a-f]*\"/personalCertificate = \"$certificate\"/" Sources/XeBarCore/HelperAPI.swift
-    scripts/build.sh
+    scripts/build.sh | tail -2
     scripts/sign-personal.sh dist/XeBar.app "$T/signing.keychain-db"
     sed -e "s/^SHA256=.*/SHA256=$(cut -d ' ' -f 1 dist/XeBar.zip.sha256)/" -e "s/^CERTIFICATE=.*/CERTIFICATE=$certificate/" -e "s|^URL=.*|URL=file://$PWD/dist/XeBar.zip|" install.sh > "$T/install.sh"
 
@@ -31,10 +31,11 @@ else
 fi
 
 step "Install"
-run
+run || { sudo log show --last 3m --style compact --predicate "subsystem == '$HELPER' or process == 'XeBarHelper'" | tail -40; exit 1; }
 sleep 5
 pgrep -x XeBar
 codesign -dvv /Applications/XeBar.app 2>&1 | grep -E 'Authority|Identifier|flags'
+[ "$(stat -f '%Su:%Sg %Lp' "/Library/PrivilegedHelperTools/$HELPER/XeBarHelper")" = "root:wheel 755" ]
 [ "$(stat -f '%Su:%Sg %Lp' "/Library/PrivilegedHelperTools/$HELPER")" = "root:wheel 755" ]
 [ "$(stat -f '%Su:%Sg %Lp' "/Library/LaunchDaemons/$HELPER.plist")" = "root:wheel 644" ]
 sudo launchctl print "system/$HELPER" | grep -E 'state|program|pid'
@@ -68,7 +69,7 @@ run
 /Applications/XeBar.app/Contents/MacOS/XeBar --check-helper
 
 step "The helper starts again after a crash"
-sudo pkill -9 -f "$HELPER" || true
+sudo pkill -9 -x XeBarHelper
 sleep 11
 /Applications/XeBar.app/Contents/MacOS/XeBar --check-helper
 

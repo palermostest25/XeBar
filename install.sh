@@ -14,7 +14,8 @@ URL="https://github.com/palermostest25/XeBar/releases/download/personal-$VERSION
 APP_ID=io.github.palermostest25.XeBar
 HELPER_ID=$APP_ID.Helper
 APP=/Applications/XeBar.app
-HELPER=/Library/PrivilegedHelperTools/$HELPER_ID
+HELPER_FOLDER=/Library/PrivilegedHelperTools/$HELPER_ID
+HELPER=$HELPER_FOLDER/XeBarHelper
 PLIST=/Library/LaunchDaemons/$HELPER_ID.plist
 STORE="/Library/Application Support/XeBar"
 
@@ -52,7 +53,7 @@ stop_xebar() {
 uninstall() {
     refuse_while_working
     stop_xebar
-    sudo /bin/rm -rf "$PLIST" "$HELPER" "$APP"
+    sudo /bin/rm -rf "$PLIST" "$HELPER_FOLDER" "$APP"
     say "XeBar was removed. The graphics drivers stay installed, and your backups stay in $STORE."
 }
 
@@ -80,7 +81,10 @@ install_xebar() {
     signed "$staged/XeBar.app/Contents/MacOS/XeBarHelper" "$HELPER_ID" || stop "the helper does not carry the expected signature."
 
     stop_xebar
+    sudo /bin/rm -rf "$HELPER_FOLDER"
+    sudo /usr/bin/install -d -o root -g wheel -m 755 "$HELPER_FOLDER"
     sudo /usr/bin/install -o root -g wheel -m 755 "$staged/XeBar.app/Contents/MacOS/XeBarHelper" "$HELPER"
+    sudo /usr/bin/install -o root -g wheel -m 644 "$staged/XeBar.app/Contents/Resources/catalog.signed.json" "$HELPER_FOLDER/catalog.signed.json"
     sudo /usr/bin/tee "$PLIST" >/dev/null <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
